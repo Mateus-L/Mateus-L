@@ -5,7 +5,7 @@
 
 - 🌱 I’m currently learning **Data engineering stuff**
 
-- 📫 How to reach me **mateusleal2012@hotmail.com**
+- 📫 How to reach me **mateusleal.r@outlook.com**
 
 <h3 align="left">Connect with me:</h3>
 <p align="left">
