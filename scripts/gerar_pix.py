@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Confere um "Pix copia e cola" estático e monta a seção de apoio do README.
+"""Monta a seção de apoio por Pix do README.
 
-Uso:  python3 scripts/gerar_pix.py <pasta com node_modules> < codigo.txt
+Uso:  python3 scripts/gerar_pix.py <pasta com node_modules> < entrada.txt
+A entrada é uma chave Pix aleatória ou um "copia e cola" estático pronto.
 Dependências (só para gerar): segno, mais as de gerar_svgs.py.
 
 Recusa código corrompido, dinâmico (expira), com valor fixo ou com chave que não seja aleatória:
@@ -35,6 +36,18 @@ def campos(texto):
     return saida
 
 
+UUID = r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+
+
+def montar(chave, nome="Mateus Leal", cidade="BRASIL"):
+    """BR Code estático e sem valor. O banco mostra o nome do titular da chave, não este."""
+    def t(i, v):
+        return f"{i}{len(v):02d}{v}"
+    corpo = (t("00", "01") + t("26", t("00", "br.gov.bcb.pix") + t("01", chave)) + t("52", "0000") + t("53", "986")
+             + t("58", "BR") + t("59", nome) + t("60", cidade) + t("62", t("05", "***")) + "6304")
+    return corpo + crc16(corpo)
+
+
 def conferir(codigo):
     if not re.fullmatch(r"[\x20-\x7e]+", codigo):
         raise ValueError("código vazio ou com caractere inválido")
@@ -46,7 +59,7 @@ def conferir(codigo):
         raise ValueError("não é um código Pix")
     if "25" in conta:
         raise ValueError("código dinâmico expira: gere um Pix estático")
-    if not re.fullmatch(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", conta.get("01", "")):
+    if not re.fullmatch(UUID, conta.get("01", "")):
         raise ValueError("use uma chave aleatória, nunca CPF, telefone ou e-mail")
     if "54" in c:
         raise ValueError("gere o código sem valor, para quem apoia escolher")
@@ -103,13 +116,15 @@ Pix copia e cola:
 {codigo}
 ```
 
-<sub>Antes de confirmar, veja se o nome de quem recebe é {nome}.</sub>
+<sub>Antes de confirmar, veja se quem recebe é {nome}.</sub>
 {FIM}
 """
 
 
 if __name__ == "__main__":
     codigo = sys.stdin.read().strip()
+    if re.fullmatch(UUID, codigo):
+        codigo = montar(codigo)
     try:
         nome = conferir(codigo)
     except ValueError as e:

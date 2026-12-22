@@ -34,6 +34,21 @@ O app não tem permissão de internet. As regras ficam separadas do Android e pa
 
 <br clear="both">
 
+<!-- pix:inicio -->
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/pix-celular.svg">
+  <img src="assets/pix.svg" width="100%" alt="Me paga um café? QR Code para um Pix de qualquer valor. O mesmo código está em texto logo abaixo.">
+</picture>
+
+Pix copia e cola:
+
+```text
+00020126580014br.gov.bcb.pix0136f63b2b2d-f104-4a1c-8610-1ca86fbfd4715204000053039865802BR5911Mateus Leal6006BRASIL62070503***6304336C
+```
+
+<sub>Antes de confirmar, veja se quem recebe é Mateus Leal.</sub>
+<!-- pix:fim -->
+
 ## Contato
 
 [LinkedIn](https://www.linkedin.com/in/mateus-leal)
