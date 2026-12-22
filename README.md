@@ -1,17 +1,37 @@
-<h1 align="center">Hi 👋, I'm Mateus Leal</h1>
-<h3 align="center">Passionate for Data, Automation and Innovation</h3>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/banner-celular.svg">
+  <img src="assets/banner.svg" width="100%" alt="Mateus Leal, Analista de Dados Sênior no mercado financeiro. Transformo processos manuais e críticos em automações confiáveis. Ao lado, uma conciliação com dados fictícios acusa uma diferença de 270,00, corrige e fecha em zero.">
+</picture>
 
-- 🔭 I’m currently working on **none at this moment**
+Trabalho com apuração, conciliação e rotinas em que um número errado custa caro. Por isso começo pela conferência: antes de automatizar, defino como saber se o resultado está certo.
 
-- 🌱 I’m currently learning **Data engineering stuff**
+Rodar o processo duas vezes tem que dar o mesmo resultado de rodar uma. E todo número precisa ter um caminho de volta até a origem, com a regra escrita para quem vier depois de mim.
 
-- 📫 How to reach me **mateusleal.r@outlook.com**
+## Ferramentas
 
-<h3 align="left">Connect with me:</h3>
-<p align="left">
-<a href="https://linkedin.com/in/mateus-leal" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" alt="mateus-leal" height="30" width="40" /></a>
-<a href="https://instagram.com/mateus_leaal" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/instagram.svg" alt="mateus_leaal" height="30" width="40" /></a>
-</p>
+<a href="https://raw.githubusercontent.com/Mateus-L/Mateus-L/main/assets/ferramentas-interativo-escuro.svg">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/ferramentas-celular-escuro.svg">
+    <source media="(max-width: 600px)" srcset="assets/ferramentas-celular-claro.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ferramentas-escuro.svg">
+    <img src="assets/ferramentas-claro.svg" width="100%" alt="Dados: PostgreSQL, Redshift, MySQL, Python, Pandas, Power BI e Metabase. Automação: Excel, VBA, Selenium, Pipefy e Git. Projetos recentes: Java, Android, Kotlin, Jetpack Compose, ElevenLabs, Claude, Astro, TypeScript, Tailwind, Cloudflare Workers e GitHub Actions.">
+  </picture>
+</a>
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://www.linux.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/linux/linux-original.svg" alt="linux" width="40" height="40"/> </a> <a href="https://mariadb.org/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/mariadb/mariadb-icon.svg" alt="mariadb" width="40" height="40"/> </a> <a href="https://www.mysql.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" alt="mysql" width="40" height="40"/> </a> <a href="https://www.postgresql.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/postgresql/postgresql-original-wordmark.svg" alt="postgresql" width="40" height="40"/> </a> <a href="https://www.python.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="python" width="40" height="40"/> </a> <a href="https://www.selenium.dev" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/detain/svg-logos/780f25886640cef088af994181646db2f6b1a3f8/svg/selenium-logo.svg" alt="selenium" width="40" height="40"/> </a> </p>
+<sub>Clique no painel para abrir a versão interativa e ver onde usei cada uma.</sub>
+
+## Aninha OS
+
+<a href="https://github.com/Mateus-L/aninha-os"><img src="https://raw.githubusercontent.com/Mateus-L/aninha-os/main/docs/media/aninha-os-cover.jpg" align="right" width="46%" alt="Abertura do Aninha OS no tablet: o nome em letras coloridas, um sol e uma gatinha"></a>
+
+Minha filha precisava de um tablet seguro, e os controles parentais que eu encontrei dependiam de internet. Transformei um Android de 2013 numa tela inicial infantil com dez jogos, limite de tempo e área dos pais com PIN.
+
+O app não tem permissão de internet. As regras ficam separadas do Android e passam por cerca de 270 testes a cada envio.
+
+[Código](https://github.com/Mateus-L/aninha-os) · [Página do projeto](https://mateus-l.github.io/aninha-os/)
+
+<br clear="both">
+
+## Contato
+
+[LinkedIn](https://www.linkedin.com/in/mateus-leal)
