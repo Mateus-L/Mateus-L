@@ -64,13 +64,14 @@ CSS_BANNER = """
  .antes{animation:some .3s 5.2s both}
  .depois{animation:surge .3s 5.4s both}
  .nota{animation:surge .4s 3.4s both}
- .dif{animation:surge .3s 2.7s both,some .3s 5.2s forwards}
+ .dif{animation:mostra .3s 2.7s both,some .3s 5.2s forwards}
  .faixa{animation:faixa 2.6s 2.9s both}
 }
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
 @keyframes traca{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
 @keyframes some{from{opacity:1}to{opacity:0}}
 @keyframes surge{from{opacity:0}}
+@keyframes mostra{from{opacity:0}to{opacity:1}}
 @keyframes faixa{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0}}
 """
 
