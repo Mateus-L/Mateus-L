@@ -1,6 +1,8 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/banner-celular.svg">
-  <img src="assets/banner.svg" width="100%" alt="Mateus Leal, Analista de Dados Sênior no mercado financeiro. Transformo processos manuais e críticos em automações confiáveis. Ao lado, pontos soltos caem e formam um gráfico, com números fictícios.">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/banner-celular-escuro.svg">
+  <source media="(max-width: 600px)" srcset="assets/banner-celular-claro.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-escuro.svg">
+  <img src="assets/banner-claro.svg" width="100%" alt="Mateus Leal, Analista de Dados Sênior no mercado financeiro. Transformo processos manuais e críticos em automações confiáveis. Ao lado, pontos soltos caem e formam um gráfico, com números fictícios.">
 </picture>
 
 Trabalho com apuração, conciliação e rotinas em que um número errado custa caro. Por isso começo pela conferência: antes de automatizar, defino como saber se o resultado está certo.

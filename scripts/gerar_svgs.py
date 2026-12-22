@@ -69,7 +69,11 @@ CSS_BANNER = """
 @keyframes boia{to{transform:translateY(-9px)}}
 """
 TIT = "Mateus Leal, Analista de Dados Sênior no mercado financeiro. Pontos soltos se organizam em um gráfico."
-TONS = ["#2f6a7c", "#4a8a9c", "#74aebd", "#a9d0d9", "#e3f1f4"]
+# Fundo transparente: cada tema tem as suas cores, da base para o topo do gráfico.
+BANNER = {
+    "escuro": dict(nome="#f0f6fc", texto="#d5dfe3", apoio="#93aab2", linha=AMBAR, solto="#8fb6c1", tons=["#2b5f70", "#417f91", "#6aa6b6", "#a3ccd6", "#e3f1f4"]),
+    "claro": dict(nome="#123b47", texto="#24434d", apoio="#55707a", linha="#d98e12", solto="#5f8794", tons=["#b9d5dc", "#8dbac6", "#5b98a8", "#2f7286", "#123b47"]),
+}
 
 
 def forma(t):
@@ -77,7 +81,7 @@ def forma(t):
     return .16 + .42 * math.exp(-((t - .27) / .12) ** 2) + .84 * math.exp(-((t - .9) / .24) ** 2)
 
 
-def pontos(x0, x1, base, alt, passo, r):
+def pontos(x0, x1, base, alt, passo, r, tema):
     rnd, cols = random.Random(7), int((x1 - x0) / passo)
     s, topo = [], []
     for c in range(cols + 1):
@@ -85,7 +89,7 @@ def pontos(x0, x1, base, alt, passo, r):
         x = x0 + c * passo
         topo.append((x, base - n * passo - r * 1.2))
         for i in range(n):
-            tom = TONS[min(4, int(i / (alt / passo) * 5 + rnd.random() * .9))]
+            tom = tema["tons"][min(4, int(i / (alt / passo) * 5 + rnd.random() * .9))]
             s.append(f'<circle class="p" cx="{x:.1f}" cy="{base - i * passo:.1f}" r="{r}" fill="{tom}" style="--x:{rnd.randint(-60, 60)}px;--y:{rnd.randint(-190, -50)}px;'
                      f'animation-delay:{c * .028 + i * .035 + rnd.random() * .25:.2f}s"/>')
     # curva suave (Catmull-Rom) sobre médias do topo
@@ -95,30 +99,29 @@ def pontos(x0, x1, base, alt, passo, r):
     for k in range(len(m) - 1):
         a, b, c_, e = m[max(k - 1, 0)], m[k], m[k + 1], m[min(k + 2, len(m) - 1)]
         d += f"C{b[0] + (c_[0] - a[0]) / 6:.1f} {b[1] + (c_[1] - a[1]) / 6:.1f} {c_[0] - (e[0] - b[0]) / 6:.1f} {c_[1] - (e[1] - b[1]) / 6:.1f} {c_[0]:.1f} {c_[1]:.1f}"
-    s.append(f'<path class="linha" pathLength="1" d="{d}" fill="none" stroke="{AMBAR}" stroke-width="3" stroke-linecap="round"/>')
-    s.append(f'<circle class="fim" cx="{m[-1][0]:.1f}" cy="{m[-1][1]:.1f}" r="6" fill="{AMBAR}"/>')
+    s.append(f'<path class="linha" pathLength="1" d="{d}" fill="none" stroke="{tema["linha"]}" stroke-width="3" stroke-linecap="round"/>')
+    s.append(f'<circle class="fim" cx="{m[-1][0]:.1f}" cy="{m[-1][1]:.1f}" r="6" fill="{tema["linha"]}"/>')
     return "".join(s)
 
 
-def soltos(lista):
-    return "".join(f'<g class="n" style="animation-delay:{.6 + i * .35:.2f}s,{2 + i * .5:.1f}s">' + MONO.texto(t, x, y, tam, "#8fb6c1", extra=f' opacity="{op}"') + "</g>"
+def soltos(lista, tema):
+    return "".join(f'<g class="n" style="animation-delay:{.6 + i * .35:.2f}s,{2 + i * .5:.1f}s">' + MONO.texto(t, x, y, tam, tema["solto"], extra=f' opacity="{op}"') + "</g>"
                    for i, (t, x, y, tam, op) in enumerate(lista))
 
 
-def banner():
-    c = [f'<rect width="1000" height="320" rx="8" fill="{PETROLEO}"/>',
-         soltos([("0,73", 446, 78, 22, .75), ("1.284", 540, 48, 15, .5), ("42,6%", 640, 96, 30, .8), ("318", 716, 40, 16, .5), ("9.057", 748, 74, 19, .65)]),
-         pontos(446, 962, 288, 232, 13.6, 4.5),
-         SEMI.texto("Mateus Leal", 40, 100, 54, "#fff"),
-         SANS.texto("Analista de Dados Sênior", 42, 140, 22, "#fff"), SANS.texto("Mercado financeiro", 42, 168, 22, "#a9c3ca"),
-         SANS.texto("Transformo processos manuais", 42, 254, 19, "#fff"), SANS.texto("e críticos em automações confiáveis.", 42, 280, 19, "#fff")]
-    (SAIDA / "banner.svg").write_text(svg(1000, 320, TIT, CSS_BANNER, "".join(c)), encoding="utf-8")
-    c = [f'<rect width="480" height="500" rx="8" fill="{PETROLEO}"/>', SEMI.texto("Mateus Leal", 28, 74, 50, "#fff"),
-         SANS.texto("Analista de Dados Sênior", 30, 112, 23, "#fff"), SANS.texto("Mercado financeiro", 30, 141, 23, "#a9c3ca"),
-         SANS.texto("Transformo processos manuais", 30, 190, 20, "#fff"), SANS.texto("e críticos em automações confiáveis.", 30, 217, 20, "#fff"),
-         soltos([("0,73", 30, 318, 20, .7), ("42,6%", 176, 300, 26, .8), ("318", 268, 262, 16, .5), ("9.057", 92, 272, 18, .6)]),
-         pontos(32, 450, 472, 190, 13.5, 4.5)]
-    (SAIDA / "banner-celular.svg").write_text(svg(480, 500, TIT, CSS_BANNER, "".join(c)), encoding="utf-8")
+def banner(sufixo, tema):
+    n, t, ap = tema["nome"], tema["texto"], tema["apoio"]
+    # Sem fundo, o texto encosta na margem e alinha com o resto do README.
+    c = [soltos([("0,73", 446, 70, 22, .8), ("1.284", 540, 40, 15, .65), ("42,6%", 640, 88, 30, .85), ("318", 716, 32, 16, .65), ("9.057", 748, 66, 19, .75)], tema),
+         pontos(440, 992, 286, 240, 13.8, 4.6, tema),
+         SEMI.texto("Mateus Leal", 0, 92, 60, n), SANS.texto("Analista de Dados Sênior", 2, 134, 24, t), SANS.texto("Mercado financeiro", 2, 164, 24, ap),
+         SANS.texto("Transformo processos manuais", 2, 262, 20, t), SANS.texto("e críticos em automações confiáveis.", 2, 290, 20, t)]
+    (SAIDA / f"banner-{sufixo}.svg").write_text(svg(1000, 300, TIT, CSS_BANNER, "".join(c)), encoding="utf-8")
+    c = [SEMI.texto("Mateus Leal", 0, 56, 56, n), SANS.texto("Analista de Dados Sênior", 2, 98, 25, t), SANS.texto("Mercado financeiro", 2, 129, 25, ap),
+         SANS.texto("Transformo processos manuais", 2, 182, 22, t), SANS.texto("e críticos em automações confiáveis.", 2, 211, 22, t),
+         soltos([("0,73", 6, 316, 20, .8), ("9.057", 74, 270, 18, .75), ("42,6%", 160, 298, 26, .85), ("318", 254, 260, 16, .65)], tema),
+         pontos(6, 472, 470, 192, 13.7, 4.6, tema)]
+    (SAIDA / f"banner-celular-{sufixo}.svg").write_text(svg(480, 480, TIT, CSS_BANNER, "".join(c)), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- ferramentas
@@ -259,7 +262,8 @@ ESCURO = dict(tinta="#e4ecee", suave="#9fb0b6", linha="#2b3a40", fundo="#0d1117"
 
 if __name__ == "__main__":
     SAIDA.mkdir(exist_ok=True)
-    banner()
+    for sufixo, tema in BANNER.items():
+        banner(sufixo, tema)
     for sufixo, tema in (("claro", CLARO), ("escuro", ESCURO)):
         ferramentas(f"ferramentas-{sufixo}.svg", tema, 7, 1000)
         ferramentas(f"ferramentas-celular-{sufixo}.svg", tema, 4, 480)
