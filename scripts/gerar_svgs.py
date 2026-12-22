@@ -8,6 +8,8 @@ Dependências (só para gerar): fonttools, brotli, e os pacotes npm simple-icons
 O texto vira contorno: o GitHub exibe SVG como imagem, sem carregar fontes.
 O estado sem animação é o final, então quem prefere menos movimento vê tudo pronto.
 """
+import math
+import random
 import sys
 from pathlib import Path
 
@@ -43,68 +45,7 @@ class Fonte:
 
 SANS, SEMI, MONO = Fonte("ibm-plex-sans", 400), Fonte("ibm-plex-sans", 600), Fonte("ibm-plex-mono", 400)
 
-PETROLEO, PAPEL, GRAFITE, CINZA, AMBAR, LINHA = "#123b47", "#eaf0f1", "#1c2a30", "#5a6b72", "#f0b23e", "#c5d1d4"
-
-
-def brl(centavos):
-    return f"{centavos // 100:,}".replace(",", ".") + f",{centavos % 100:02d}"
-
-
-# ---------------------------------------------------------------- banner
-LOTES = [("Lote 01", 1248000, 1248000), ("Lote 02", 397550, 397550), ("Lote 03", 125000, 152000),
-         ("Lote 04", 831620, 831620), ("Lote 05", 64000, 64000)]
-DIF = sum(d - o for _, o, d in LOTES)
-assert DIF == 27000 and (DIF // 100) % 9 == 0  # dígitos trocados: a diferença é múltipla de 9
-
-CSS_BANNER = """
-.antes{opacity:0}
-@media (prefers-reduced-motion:no-preference){
- .l{animation:entra .45s cubic-bezier(.2,0,0,1) both}
- .v{stroke-dasharray:22;animation:traca .3s ease-out both}
- .antes{animation:some .3s 5.2s both}
- .depois{animation:surge .3s 5.4s both}
- .nota{animation:surge .4s 3.4s both}
- .dif{animation:mostra .3s 2.7s both,some .3s 5.2s forwards}
- .faixa{animation:faixa 2.6s 2.9s both}
-}
-@keyframes entra{from{opacity:0;transform:translateY(8px)}}
-@keyframes traca{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
-@keyframes some{from{opacity:1}to{opacity:0}}
-@keyframes surge{from{opacity:0}}
-@keyframes mostra{from{opacity:0}to{opacity:1}}
-@keyframes faixa{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0}}
-"""
-
-
-def visto(x, y, atraso):
-    return (f'<path class="v" style="animation-delay:{atraso}s" d="M{x} {y - 5}l5 5 9-11" fill="none" '
-            f'stroke="{PETROLEO}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>')
-
-
-def razao(x, y, w, passo, t):
-    """Folha de conciliação: entra linha a linha, acusa a divergência, corrige e fecha em zero."""
-    co, cd, cv, h = x + w * .56, x + w * .86, x + w - 36, passo * 8 + 24
-    s = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{PAPEL}"/>']
-    yy = y + passo
-    s += [SANS.texto("Conciliação", x + 20, yy, t, CINZA), SANS.texto("Origem", co, yy, t, CINZA, "f"),
-          SANS.texto("Destino", cd, yy, t, CINZA, "f"), f'<path d="M{x + 20} {yy + 11}H{x + w - 20}" stroke="{LINHA}"/>']
-    for i, (nome, o, d) in enumerate(LOTES):
-        yy, a = y + passo * (i + 2) + 4, round(.5 + i * .4, 1)
-        if o != d:
-            s.append(f'<rect class="faixa" opacity="0" x="{x + 10}" y="{yy - passo * .68}" width="{w - 20}" height="{passo * .96}" rx="4" fill="{AMBAR}"/>')
-        s.append(f'<g class="l" style="animation-delay:{a}s">' + SANS.texto(nome, x + 20, yy, t, GRAFITE)
-                 + MONO.texto(brl(o), co, yy, t, GRAFITE, "f")
-                 + (MONO.texto(brl(d), cd, yy, t, GRAFITE, "f") if o == d else
-                    MONO.texto(brl(d), cd, yy, t, GRAFITE, "f", ' class="antes"')
-                    + MONO.texto(brl(o), cd, yy, t, GRAFITE, "f", ' class="depois"')) + "</g>")
-        s.append(visto(cv, yy, a + .3 if o == d else 5.7))
-    yy = y + passo * 7 + 10
-    s += [f'<path d="M{x + 20} {yy - passo * .78}H{x + w - 20}" stroke="{GRAFITE}" stroke-width="1.5"/>',
-          SEMI.texto("Diferença", x + 20, yy, t, GRAFITE),
-          MONO.texto(brl(DIF), cd, yy, t, "#8a5a00", "f", ' class="antes dif"'),
-          MONO.texto("0,00", cd, yy, t, PETROLEO, "f", ' class="depois"'), visto(cv, yy, 6),
-          SANS.texto("270 é múltiplo de 9: sinal de dígitos trocados", x + 20, yy + passo * .86, t * .86, CINZA, extra=' class="nota"')]
-    return "".join(s)
+PETROLEO, AMBAR = "#123b47", "#f0b23e"
 
 
 def svg(w, h, titulo, css, corpo, extra=""):
@@ -112,20 +53,72 @@ def svg(w, h, titulo, css, corpo, extra=""):
             f"<title>{titulo}</title><style>{css}</style>{corpo}</svg>\n")
 
 
-TIT = "Mateus Leal, Analista de Dados Sênior no mercado financeiro. Conciliação fictícia que acusa uma divergência, corrige e fecha em zero."
+# ---------------------------------------------------------------- banner
+# Pontos soltos caem e formam uma distribuição; uma linha âmbar acompanha o contorno.
+# Os números são decorativos e fictícios: não há nada para conferir.
+CSS_BANNER = """
+@media (prefers-reduced-motion:no-preference){
+ .p{animation:cai .9s cubic-bezier(.2,.7,.2,1) both}
+ .linha{stroke-dasharray:1;animation:risca 1.6s 1.9s cubic-bezier(.4,0,.2,1) both}
+ .fim{animation:surge .4s 3.3s both}
+ .n{animation:surge 1s both,boia 7s ease-in-out 6 alternate}
+}
+@keyframes cai{from{opacity:0;transform:translate(var(--x),var(--y))}}
+@keyframes risca{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes surge{from{opacity:0}}
+@keyframes boia{to{transform:translateY(-9px)}}
+"""
+TIT = "Mateus Leal, Analista de Dados Sênior no mercado financeiro. Pontos soltos se organizam em um gráfico."
+TONS = ["#2f6a7c", "#4a8a9c", "#74aebd", "#a9d0d9", "#e3f1f4"]
+
+
+def forma(t):
+    """Contorno do gráfico, de 0 a 1: duas ondas, a segunda mais alta."""
+    return .16 + .42 * math.exp(-((t - .27) / .12) ** 2) + .84 * math.exp(-((t - .9) / .24) ** 2)
+
+
+def pontos(x0, x1, base, alt, passo, r):
+    rnd, cols = random.Random(7), int((x1 - x0) / passo)
+    s, topo = [], []
+    for c in range(cols + 1):
+        n = max(1, round(forma(c / cols) * alt / passo))
+        x = x0 + c * passo
+        topo.append((x, base - n * passo - r * 1.2))
+        for i in range(n):
+            tom = TONS[min(4, int(i / (alt / passo) * 5 + rnd.random() * .9))]
+            s.append(f'<circle class="p" cx="{x:.1f}" cy="{base - i * passo:.1f}" r="{r}" fill="{tom}" style="--x:{rnd.randint(-60, 60)}px;--y:{rnd.randint(-190, -50)}px;'
+                     f'animation-delay:{c * .028 + i * .035 + rnd.random() * .25:.2f}s"/>')
+    # curva suave (Catmull-Rom) sobre médias do topo
+    m = [(x, sum(topo[j][1] for j in range(max(0, k - 2), min(len(topo), k + 3))) / len(range(max(0, k - 2), min(len(topo), k + 3))) - 9) for k, (x, _) in enumerate(topo)]
+    m = m[:-1:3] + m[-1:]
+    d = f"M{m[0][0]:.1f} {m[0][1]:.1f}"
+    for k in range(len(m) - 1):
+        a, b, c_, e = m[max(k - 1, 0)], m[k], m[k + 1], m[min(k + 2, len(m) - 1)]
+        d += f"C{b[0] + (c_[0] - a[0]) / 6:.1f} {b[1] + (c_[1] - a[1]) / 6:.1f} {c_[0] - (e[0] - b[0]) / 6:.1f} {c_[1] - (e[1] - b[1]) / 6:.1f} {c_[0]:.1f} {c_[1]:.1f}"
+    s.append(f'<path class="linha" pathLength="1" d="{d}" fill="none" stroke="{AMBAR}" stroke-width="3" stroke-linecap="round"/>')
+    s.append(f'<circle class="fim" cx="{m[-1][0]:.1f}" cy="{m[-1][1]:.1f}" r="6" fill="{AMBAR}"/>')
+    return "".join(s)
+
+
+def soltos(lista):
+    return "".join(f'<g class="n" style="animation-delay:{.6 + i * .35:.2f}s,{2 + i * .5:.1f}s">' + MONO.texto(t, x, y, tam, "#8fb6c1", extra=f' opacity="{op}"') + "</g>"
+                   for i, (t, x, y, tam, op) in enumerate(lista))
 
 
 def banner():
-    c = [f'<rect width="1000" height="336" rx="8" fill="{PETROLEO}"/>', SEMI.texto("Mateus Leal", 40, 104, 54, "#fff"),
-         SANS.texto("Analista de Dados Sênior", 42, 144, 22, "#fff"), SANS.texto("Mercado financeiro", 42, 172, 22, "#a9c3ca"),
-         SANS.texto("Transformo processos manuais", 42, 240, 19, "#fff"), SANS.texto("e críticos em automações confiáveis.", 42, 266, 19, "#fff"),
-         razao(452, 30, 516, 31.4, 16)]
-    (SAIDA / "banner.svg").write_text(svg(1000, 336, TIT, CSS_BANNER, "".join(c)), encoding="utf-8")
-    c = [f'<rect width="480" height="560" rx="8" fill="{PETROLEO}"/>', SEMI.texto("Mateus Leal", 28, 74, 50, "#fff"),
+    c = [f'<rect width="1000" height="320" rx="8" fill="{PETROLEO}"/>',
+         soltos([("0,73", 446, 78, 22, .75), ("1.284", 540, 48, 15, .5), ("42,6%", 640, 96, 30, .8), ("318", 716, 40, 16, .5), ("9.057", 748, 74, 19, .65)]),
+         pontos(446, 962, 288, 232, 13.6, 4.5),
+         SEMI.texto("Mateus Leal", 40, 100, 54, "#fff"),
+         SANS.texto("Analista de Dados Sênior", 42, 140, 22, "#fff"), SANS.texto("Mercado financeiro", 42, 168, 22, "#a9c3ca"),
+         SANS.texto("Transformo processos manuais", 42, 254, 19, "#fff"), SANS.texto("e críticos em automações confiáveis.", 42, 280, 19, "#fff")]
+    (SAIDA / "banner.svg").write_text(svg(1000, 320, TIT, CSS_BANNER, "".join(c)), encoding="utf-8")
+    c = [f'<rect width="480" height="500" rx="8" fill="{PETROLEO}"/>', SEMI.texto("Mateus Leal", 28, 74, 50, "#fff"),
          SANS.texto("Analista de Dados Sênior", 30, 112, 23, "#fff"), SANS.texto("Mercado financeiro", 30, 141, 23, "#a9c3ca"),
-         SANS.texto("Transformo processos manuais", 30, 186, 20, "#fff"), SANS.texto("e críticos em automações confiáveis.", 30, 213, 20, "#fff"),
-         razao(20, 236, 440, 34.8, 18)]
-    (SAIDA / "banner-celular.svg").write_text(svg(480, 560, TIT, CSS_BANNER, "".join(c)), encoding="utf-8")
+         SANS.texto("Transformo processos manuais", 30, 190, 20, "#fff"), SANS.texto("e críticos em automações confiáveis.", 30, 217, 20, "#fff"),
+         soltos([("0,73", 30, 318, 20, .7), ("42,6%", 176, 300, 26, .8), ("318", 268, 262, 16, .5), ("9.057", 92, 272, 18, .6)]),
+         pontos(32, 450, 472, 190, 13.5, 4.5)]
+    (SAIDA / "banner-celular.svg").write_text(svg(480, 500, TIT, CSS_BANNER, "".join(c)), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- ferramentas
