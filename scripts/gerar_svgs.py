@@ -163,22 +163,44 @@ GRUPOS = [
         ("Actions", "githubactions", "gira", "#2088ff", "Testes e publicação dos projetos pessoais")]),
 ]
 
-CSS_FERR = """
+CSS_BASE = """
 .m,.g{transform-box:fill-box;transform-origin:center}
 .g{fill:%(tinta)s;color:%(tinta)s}
 .r{fill:%(suave)s}
+"""
+# Movimento de cada ícone: {porcentagem do gesto: estado}
+GESTOS = {
+    "sobe": {40: "transform:translateY(-9px)"},
+    "gira": {0: "transform:rotate(0)", 100: "transform:rotate(360deg)"},
+    "inclina": {30: "transform:rotate(-14deg)", 65: "transform:rotate(10deg)"},
+    "pulsa": {45: "transform:scale(1.22)"},
+    "estica": {35: "transform:scaleY(.72)", 65: "transform:scaleY(1.14)"},
+    "cor": {40: "fill:var(--c);color:var(--c)"},
+}
+
+
+def gestos(fracao=1.0):
+    """Keyframes dos gestos. Com fracao < 1 o gesto ocupa só o começo do ciclo e o resto é pausa."""
+    parado = {"cor": "fill:%(tinta)s;color:%(tinta)s"}
+    out = []
+    for nome, passos in GESTOS.items():
+        repouso = parado.get(nome, "transform:none")
+        q = {0: repouso, **{round(p * fracao, 2): e for p, e in passos.items()}}
+        if nome == "gira":
+            q[100] = passos[100]
+        else:
+            q[round(100 * fracao, 2)] = q[100] = repouso
+        out.append(f"@keyframes {nome}{{" + "".join(f"{p}%%{{{e}}}" for p, e in sorted(q.items())) + "}")
+    return "\n".join(out)
+
+
+# No README: onda de ícones que se repete 4 vezes, porque o painel fica abaixo da dobra.
+CSS_FERR = CSS_BASE + """
 @media (prefers-reduced-motion:no-preference){
- .m{animation-duration:.7s;animation-timing-function:cubic-bezier(.2,0,0,1)}
- .g{animation:cor 1.1s ease-out;animation-delay:inherit}
+ .m{animation:12s cubic-bezier(.2,0,0,1) 4}.g{animation:cor 12s ease-out 4;animation-delay:inherit}
  .sobe{animation-name:sobe}.gira{animation-name:gira}.inclina{animation-name:inclina}.pulsa{animation-name:pulsa}.estica{animation-name:estica}
 }
-@keyframes sobe{40%%{transform:translateY(-9px)}}
-@keyframes gira{to{transform:rotate(360deg)}}
-@keyframes inclina{30%%{transform:rotate(-14deg)}65%%{transform:rotate(10deg)}}
-@keyframes pulsa{45%%{transform:scale(1.22)}}
-@keyframes estica{35%%{transform:scaleY(.72)}65%%{transform:scaleY(1.14)}}
-@keyframes cor{40%%{fill:var(--c);color:var(--c)}}
-"""
+""" + gestos(.075)
 # Só na versão aberta direto: dentro do README o mouse não chega ao SVG.
 CSS_HOVER = """
 svg{background:%(fundo)s;height:auto;max-width:1100px;width:100%%;margin:auto;display:block}
@@ -189,12 +211,12 @@ svg:has(.i:hover) .dica,svg:has(.i:focus) .dica{opacity:0}
 .i:hover .g,.i:focus .g{fill:var(--c);color:var(--c)}
 .i:hover .r,.i:focus .r{fill:%(tinta)s}
 @media (prefers-reduced-motion:no-preference){
- .m{animation-name:none}.g{animation:none;transition:fill .15s,color .15s}
+ .m{animation:.7s cubic-bezier(.2,0,0,1)}.g{transition:fill .15s,color .15s}
  .i:hover .sobe,.i:focus .sobe{animation-name:sobe}.i:hover .gira,.i:focus .gira{animation-name:gira}
  .i:hover .inclina,.i:focus .inclina{animation-name:inclina}.i:hover .pulsa,.i:focus .pulsa{animation-name:pulsa}
  .i:hover .estica,.i:focus .estica{animation-name:estica}
 }
-"""
+""" + gestos()
 
 
 def icone(slug, x, y, t):
@@ -228,13 +250,13 @@ def ferramentas(nome, tema, colunas, larg, hover=False):
             d = SANS.texto(f"{rot}: {uso}", larg / 2, h - 18, 18, tema["tinta"], "m", ' class="d"') if hover else ""
             alvo = f'<rect x="{cx - cel / 2:.1f}" y="{cy - 6:.1f}" width="{cel:.1f}" height="{passo_y - 8}" fill="transparent"/>' if hover else ""
             foco = f' tabindex="0" aria-label="{rot}: {uso}"' if hover else ""
-            c.append(f'<g class="i" style="--c:{cor}"{foco}>{alvo}<g class="m {mov}" style="animation-delay:{.3 + n * .11:.2f}s"><g class="g">'
+            c.append(f'<g class="i" style="--c:{cor}"{foco}>{alvo}<g class="m {mov}" {"" if hover else f'style="animation-delay:{.3 + n * .11:.2f}s"'}><g class="g">'
                      + icone(slug, cx - tam / 2, cy, tam) + "</g></g>" + SANS.texto(rot, cx, cy + tam + 23, t_rot, "", "m", ' class="r"') + d + "</g>")
             n += 1
         y += -(-len(itens) // colunas) * passo_y
     if hover:
         c.append(SANS.texto("Passe o mouse, toque ou use Tab para ver onde usei cada ferramenta", larg / 2, h - 18, 18, tema["suave"], "m", ' class="dica"'))
-    css = CSS_FERR % tema + (CSS_HOVER % tema if hover else "")
+    css = (CSS_BASE + CSS_HOVER if hover else CSS_FERR) % tema
     tit = "Ferramentas. " + ". ".join(f"{g}: " + ", ".join(i[0] for i in it) for g, it in GRUPOS)
     (SAIDA / nome).write_text(svg(larg, round(h), tit, css, "".join(c)), encoding="utf-8")
 
