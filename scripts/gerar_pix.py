@@ -92,31 +92,29 @@ def cartao(codigo):
     qx, qy = 772, 16
     corpo = [f'<rect width="1000" height="220" rx="8" fill="{PETROLEO}"/>', xicara(44, 48, 1.1),
              SEMI.texto("Me paga um café?", 184, 98, 38, "#fff"),
-             SANS.texto("Se algo aqui foi útil para você, dá para", 186, 138, 20, "#cfe0e4"), SANS.texto("retribuir com um Pix de qualquer valor.", 186, 165, 20, "#cfe0e4"),
+             SANS.texto("Se algo aqui foi útil para você, retribua com", 186, 138, 20, "#cfe0e4"), SANS.texto("qualquer valor. Leia o QR Code ou copie a chave.", 186, 165, 20, "#cfe0e4"),
              f'<rect x="{qx}" y="{qy}" width="{lado}" height="{lado}" rx="6" fill="#fff"/>',
              f'<path transform="translate({qx + 4 * u:.3f} {qy + 4 * u:.3f}) scale({u:.4f})" shape-rendering="crispEdges" d="{mod}"/>']
     tit = "Me paga um café? Pix de qualquer valor."
     (SAIDA / "pix.svg").write_text(svg(1000, 220, tit, CSS, "".join(corpo)), encoding="utf-8")
     # No celular a pessoa copia o código: não dá para ler o QR da própria tela.
     corpo = [f'<rect width="480" height="170" rx="8" fill="{PETROLEO}"/>', xicara(24, 34, .92), SEMI.texto("Me paga um café?", 136, 74, 34, "#fff"),
-             SANS.texto("Copie o código abaixo e cole", 137, 107, 20, "#cfe0e4"), SANS.texto("no app do seu banco.", 137, 133, 20, "#cfe0e4")]
+             SANS.texto("Copie a chave abaixo e faça", 137, 107, 20, "#cfe0e4"), SANS.texto("um Pix de qualquer valor.", 137, 133, 20, "#cfe0e4")]
     (SAIDA / "pix-celular.svg").write_text(svg(480, 170, tit, CSS, "".join(corpo)), encoding="utf-8")
 
 
-def secao(codigo, nome):
+def secao(chave, nome):
     return f"""{INICIO}
 <picture>
   <source media="(max-width: 600px)" srcset="assets/pix-celular.svg">
-  <img src="assets/pix.svg" width="100%" alt="Me paga um café? QR Code para um Pix de qualquer valor. O mesmo código está em texto logo abaixo.">
+  <img src="assets/pix.svg" width="100%" alt="Me paga um café? QR Code para um Pix de qualquer valor. A chave está em texto logo abaixo.">
 </picture>
 
-Pix copia e cola:
-
 ```text
-{codigo}
+{chave}
 ```
 
-<sub>Antes de confirmar, veja se quem recebe é {nome}.</sub>
+<sub>Chave Pix aleatória. Antes de confirmar, veja se quem recebe é {nome}.</sub>
 {FIM}
 """
 
@@ -132,7 +130,7 @@ if __name__ == "__main__":
     cartao(codigo)
     arq = RAIZ / "README.md"
     texto = arq.read_text(encoding="utf-8")
-    nova = secao(codigo, nome)
+    nova = secao(campos(campos(codigo)["26"])["01"], nome)
     if INICIO in texto:
         texto = texto[:texto.index(INICIO)] + nova + texto[texto.index(FIM) + len(FIM) + 1:]
     else:
