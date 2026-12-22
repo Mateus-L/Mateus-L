@@ -5,17 +5,14 @@
 
 svg{background:#ffffff;height:auto;max-width:1100px;width:100%;margin:auto;display:block}
 .i{outline:none;cursor:default}
+.d,.dica{pointer-events:none}
 .d{opacity:0}
-.i:hover .d,.i:focus .d{opacity:1}
-svg:has(.i:hover) .dica,svg:has(.i:focus) .dica{opacity:0}
-.i:hover .g,.i:focus .g{fill:var(--c);color:var(--c)}
-.i:hover .r,.i:focus .r{fill:#1c2a30}
 @media (prefers-reduced-motion:no-preference){
  .m{animation:.7s cubic-bezier(.2,0,0,1)}.g{transition:fill .15s,color .15s}
- .i:hover .sobe,.i:focus .sobe{animation-name:sobe}.i:hover .gira,.i:focus .gira{animation-name:gira}
- .i:hover .inclina,.i:focus .inclina{animation-name:inclina}.i:hover .pulsa,.i:focus .pulsa{animation-name:pulsa}
- .i:hover .estica,.i:focus .estica{animation-name:estica}
 }
+.i:hover .d{opacity:1}svg:has(.i:hover) .dica{opacity:0}.i:hover .g{fill:var(--c);color:var(--c)}.i:hover .r{fill:#1c2a30}@media (prefers-reduced-motion:no-preference){.i:hover .sobe{animation-name:sobe}.i:hover .gira{animation-name:gira}.i:hover .inclina{animation-name:inclina}.i:hover .pulsa{animation-name:pulsa}.i:hover .estica{animation-name:estica}}
+svg:not(:has(.i:hover)) .i:focus-visible .d{opacity:1}svg:has(.i:focus-visible) .dica{opacity:0}svg:not(:has(.i:hover)) .i:focus-visible .g{fill:var(--c);color:var(--c)}svg:not(:has(.i:hover)) .i:focus-visible .r{fill:#1c2a30}@media (prefers-reduced-motion:no-preference){svg:not(:has(.i:hover)) .i:focus-visible .sobe{animation-name:sobe}svg:not(:has(.i:hover)) .i:focus-visible .gira{animation-name:gira}svg:not(:has(.i:hover)) .i:focus-visible .inclina{animation-name:inclina}svg:not(:has(.i:hover)) .i:focus-visible .pulsa{animation-name:pulsa}svg:not(:has(.i:hover)) .i:focus-visible .estica{animation-name:estica}}
+@media (hover:none){svg:not(:has(.i:hover)) .i:focus .d{opacity:1}svg:has(.i:focus) .dica{opacity:0}svg:not(:has(.i:hover)) .i:focus .g{fill:var(--c);color:var(--c)}svg:not(:has(.i:hover)) .i:focus .r{fill:#1c2a30}@media (prefers-reduced-motion:no-preference){svg:not(:has(.i:hover)) .i:focus .sobe{animation-name:sobe}svg:not(:has(.i:hover)) .i:focus .gira{animation-name:gira}svg:not(:has(.i:hover)) .i:focus .inclina{animation-name:inclina}svg:not(:has(.i:hover)) .i:focus .pulsa{animation-name:pulsa}svg:not(:has(.i:hover)) .i:focus .estica{animation-name:estica}}}
 @keyframes sobe{0%{transform:none}40.0%{transform:translateY(-9px)}100.0%{transform:none}}
 @keyframes gira{0%{transform:rotate(0)}100.0%{transform:rotate(360deg)}}
 @keyframes inclina{0%{transform:none}30.0%{transform:rotate(-14deg)}65.0%{transform:rotate(10deg)}100.0%{transform:none}}

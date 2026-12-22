@@ -201,18 +201,29 @@ CSS_FERR = CSS_BASE + """
 CSS_HOVER = """
 svg{background:%(fundo)s;height:auto;max-width:1100px;width:100%%;margin:auto;display:block}
 .i{outline:none;cursor:default}
+.d,.dica{pointer-events:none}
 .d{opacity:0}
-.i:hover .d,.i:focus .d{opacity:1}
-svg:has(.i:hover) .dica,svg:has(.i:focus) .dica{opacity:0}
-.i:hover .g,.i:focus .g{fill:var(--c);color:var(--c)}
-.i:hover .r,.i:focus .r{fill:%(tinta)s}
 @media (prefers-reduced-motion:no-preference){
  .m{animation:.7s cubic-bezier(.2,0,0,1)}.g{transition:fill .15s,color .15s}
- .i:hover .sobe,.i:focus .sobe{animation-name:sobe}.i:hover .gira,.i:focus .gira{animation-name:gira}
- .i:hover .inclina,.i:focus .inclina{animation-name:inclina}.i:hover .pulsa,.i:focus .pulsa{animation-name:pulsa}
- .i:hover .estica,.i:focus .estica{animation-name:estica}
 }
-""" + gestos()
+"""
+
+
+def css_ativo():
+    """Só um ícone ativo por vez: o do mouse. Teclado (ou toque) vale quando o mouse não está em nenhum.
+
+    Clicar deixa o ícone com foco; sem essa prioridade, o texto dele ficava preso sob o dos outros.
+    """
+    livre = "svg:not(:has(.i:hover)) "
+    out = []
+    for sel, dica in ((".i:hover", "svg:has(.i:hover)"), (livre + ".i:focus-visible", "svg:has(.i:focus-visible)")):
+        out.append(f"{sel} .d{{opacity:1}}{dica} .dica{{opacity:0}}{sel} .g{{fill:var(--c);color:var(--c)}}{sel} .r{{fill:%(tinta)s}}"
+                   "@media (prefers-reduced-motion:no-preference){" + "".join(f"{sel} .{g}{{animation-name:{g}}}" for g in GESTOS if g != "cor") + "}")
+    toque = out[1].replace(":focus-visible", ":focus")
+    return "\n".join(out) + "\n@media (hover:none){" + toque + "}\n"
+
+
+CSS_HOVER += css_ativo() + gestos()
 
 
 def icone(slug, x, y, t):
